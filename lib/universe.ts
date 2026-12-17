@@ -1,0 +1,22 @@
+export const UNIVERSE = [
+["AAPL","Apple"],["MSFT","Microsoft"],["NVDA","NVIDIA"],["AMZN","Amazon"],["META","Meta Platforms"],
+["AVGO","Broadcom"],["GOOGL","Alphabet"],["GOOG","Alphabet"],["TSLA","Tesla"],["COST","Costco"],
+["NFLX","Netflix"],["AMD","Advanced Micro Devices"],["ADBE","Adobe"],["PEP","PepsiCo"],["LIN","Linde"],
+["CSCO","Cisco"],["TMUS","T-Mobile US"],["QCOM","Qualcomm"],["INTU","Intuit"],["TXN","Texas Instruments"],
+["AMGN","Amgen"],["ISRG","Intuitive Surgical"],["HON","Honeywell"],["AMAT","Applied Materials"],["BKNG","Booking Holdings"],
+["VRTX","Vertex Pharmaceuticals"],["ADP","Automatic Data Processing"],["PANW","Palo Alto Networks"],["SBUX","Starbucks"],["GILD","Gilead Sciences"],
+["ADI","Analog Devices"],["MU","Micron Technology"],["LRCX","Lam Research"],["MDLZ","Mondelez"],["REGN","Regeneron"],
+["KLAC","KLA"],["SNPS","Synopsys"],["CDNS","Cadence Design Systems"],["MELI","MercadoLibre"],["ASML","ASML"],
+["CTAS","Cintas"],["PYPL","PayPal"],["MAR","Marriott"],["CSX","CSX"],["ORLY","O'Reilly Automotive"],
+["ABNB","Airbnb"],["MNST","Monster Beverage"],["NXPI","NXP Semiconductors"],["FTNT","Fortinet"],["WDAY","Workday"],
+["ROP","Roper Technologies"],["PCAR","PACCAR"],["CPRT","Copart"],["PAYX","Paychex"],["AEP","American Electric Power"],
+["ROST","Ross Stores"],["CHTR","Charter Communications"],["KDP","Keurig Dr Pepper"],["ODFL","Old Dominion Freight Line"],["EA","Electronic Arts"],
+["FAST","Fastenal"],["EXC","Exelon"],["GEHC","GE HealthCare"],["IDXX","IDEXX Laboratories"],["VRSK","Verisk"],
+["CTSH","Cognizant"],["CSGP","CoStar Group"],["BKR","Baker Hughes"],["FANG","Diamondback Energy"],["DDOG","Datadog"],
+["TEAM","Atlassian"],["ZS","Zscaler"],["CCEP","Coca-Cola Europacific Partners"],["ANSS","ANSYS"],["TTD","Trade Desk"],
+["ON","ON Semiconductor"],["BIIB","Biogen"],["GFS","GlobalFoundries"],["MDB","MongoDB"],["ILMN","Illumina"],
+["WBD","Warner Bros. Discovery"],["DXCM","Dexcom"],["DLTR","Dollar Tree"],["SIRI","Sirius XM"],["SMCI","Super Micro Computer"],
+["MRVL","Marvell Technology"],["ARM","Arm Holdings"],["APP","AppLovin"],["PLTR","Palantir"],["CRWD","CrowdStrike"],
+["MSTR","MicroStrategy"],["DASH","DoorDash"],["COIN","Coinbase"],["PDD","PDD Holdings"],["ROP","Roper Technologies"],
+["CEG","Constellation Energy"],["TTWO","Take-Two Interactive"],["CMCSA","Comcast"],["WMT","Walmart"],["XEL","Xcel Energy"]
+] as const;
