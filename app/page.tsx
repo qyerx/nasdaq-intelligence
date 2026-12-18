@@ -9,6 +9,9 @@ type MarketFactor = { label:string; value:string; signal:"RISK-ON"|"RISK-OFF"|"N
 type MarketContext = { quotes:Quote[]; relativeStrength:number; relativeNote:string; regime:string; regimeNote:string; confidence:"STRONG"|"MODERATE"|"LOW"; factors:MarketFactor[]; updatedAt:string; source:string };
 type FredSeries = { id:string; label:string; unit:string; latest:number; previous:number|null; change:number|null; observationDate:string; previousDate:string|null };
 type FredData = { series:FredSeries[]; updatedAt:string; source:string; note:string };
+type EconomicEvent = { id:string; date:string; timeET:string; name:string; impact:string; category:string; note:string; source:string; url:string };
+type EconomicIndicator = { id:string; label:string; unit:string; context:string; latest:number|null; previous:number|null; change:number|null; date:string|null };
+type EconomicData = { events:EconomicEvent[]; indicators:EconomicIndicator[]; updatedAt:string; note:string };
 export default function Home() {
   const [articles,setArticles] = useState<Article[]>([]);
   const [ticker,setTicker] = useState("ALL");
@@ -20,6 +23,8 @@ export default function Home() {
   const [marketError,setMarketError] = useState("");
   const [fred,setFred] = useState<FredData|null>(null);
   const [fredError,setFredError] = useState("");
+  const [economic,setEconomic] = useState<EconomicData|null>(null);
+  const [economicError,setEconomicError] = useState("");
   const load = useCallback(async () => {
     setLoading(true); setError("");
     try {
@@ -49,6 +54,15 @@ export default function Home() {
     } catch(e:any) { setFredError(e.message || "FRED data unavailable"); }
   },[]);
   useEffect(()=>{ loadFred(); const id=setInterval(loadFred,3600000); return ()=>clearInterval(id); },[loadFred]);
+  const loadEconomic = useCallback(async () => {
+    try {
+      const r = await fetch("/api/economic-events",{cache:"no-store"});
+      const data = await r.json();
+      if (!r.ok) throw new Error(data.error || "Economic calendar unavailable");
+      setEconomic(data); setEconomicError("");
+    } catch(e:any) { setEconomicError(e.message || "Economic calendar unavailable"); }
+  },[]);
+  useEffect(()=>{ loadEconomic(); const id=setInterval(loadEconomic,3600000); return ()=>clearInterval(id); },[loadEconomic]);
   const filtered = useMemo(()=>articles.filter(a => `${a.title} ${a.description} ${a.entities.join(" ")}`.toLowerCase().includes(query.toLowerCase())),[articles,query]);
   const time = (v:string)=> v ? new Date(v).toLocaleString() : "";
   return <main className="shell">
@@ -69,6 +83,27 @@ export default function Home() {
       <div className="market-heading"><div><span className="eyebrow"><span className="eyebrow-line"/> MACRO DATA · FRED</span><h2>Rates & dollar backdrop</h2></div><span className="market-updated">{fred ? `LATEST DATA ${time(fred.updatedAt)}` : "LOADING FRED DATA"}</span></div>
       {fred ? <div className="macro-grid">{fred.series.map(item=><div className="macro-card" key={item.id}><div className="macro-label">{item.label}<span>{item.id}</span></div><strong>{item.latest.toFixed(item.unit==="index"?2:3)}{item.unit==="%"?"%":item.unit==="pp"?" pp":""}</strong><div className={item.change===null?"macro-flat":item.change>0?"macro-up":item.change<0?"macro-down":"macro-flat"}>{item.change===null?"NO PRIOR VALUE":`${item.change>0?"+":""}${item.change.toFixed(3)} ${item.unit} vs prior observation`}</div><small className="fred-date">OBSERVATION · {item.observationDate}</small></div>)}</div> : <div className="market-error">{fredError || "Loading official macro observations…"}{fredError && <button onClick={loadFred}>RETRY</button>}</div>}
       <div className="market-footnote">{fred?.note || "FRED observations are official macro data, not real-time intraday quotes. Values update as each series is published."} · Source: Federal Reserve Bank of St. Louis.</div>
+    </section>
+    <section className="market-section economic-section">
+      <div className="market-heading"><div><span className="eyebrow"><span className="eyebrow-line"/> EVENT INTELLIGENCE · US ECONOMY</span><h2>Economic release radar</h2></div><span className="market-updated">{economic ? `UPDATED ${time(economic.updatedAt)}` : "LOADING EVENT CALENDAR"}</span></div>
+      {economic ? <>
+        <div className="event-grid">{economic.events.map(event=><article className="event-card" key={event.id}>
+          <div className="event-top"><span className="event-category">{event.category}</span><span className={`event-impact ${event.impact.toLowerCase()}`}>{event.impact} IMPACT</span></div>
+          <strong>{event.name}</strong>
+          <div className="event-date">{new Date(event.date+"T12:00:00Z").toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",year:"numeric",timeZone:"UTC"})} · {event.timeET} ET</div>
+          <p>{event.note}</p>
+          <a href={event.url} target="_blank" rel="noreferrer">OFFICIAL SOURCE <ExternalLink size={11}/></a>
+        </article>)}</div>
+        <div className="indicator-heading"><span className="context-title">LATEST OFFICIAL MACRO READINGS</span><span>ACTUAL VS PREVIOUS OBSERVATION</span></div>
+        <div className="macro-grid">{economic.indicators.map(item=><div className="macro-card" key={item.id}>
+          <div className="macro-label">{item.label}<span>{item.id}</span></div>
+          <strong>{item.latest===null?"—":item.latest.toLocaleString("en-US",{maximumFractionDigits:2})}{item.unit==="%"?"%":""}</strong>
+          <div className={item.change===null?"macro-flat":item.change>0?"macro-up":item.change<0?"macro-down":"macro-flat"}>{item.change===null?"NO PRIOR VALUE":`${item.change>0?"+":""}${item.change.toLocaleString("en-US",{maximumFractionDigits:2})} vs previous`}</div>
+          <small className="fred-date">{item.date ? `OBSERVATION · ${item.date}` : "OBSERVATION DATE UNAVAILABLE"}</small>
+          <small className="indicator-context">{item.context}</small>
+        </div>)}</div>
+      </> : <div className="market-error">{economicError || "Loading official release dates…"}{economicError && <button onClick={loadEconomic}>RETRY</button>}</div>}
+      <div className="market-footnote">{economic?.note || "Upcoming release dates and latest official macro observations."} Times are shown in US Eastern Time. Actual-vs-consensus surprise will require a reliable forecast source.</div>
     </section>
     <section className="toolbar"><div className="search"><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search headlines, companies, tickers..."/></div><button className="refresh" onClick={()=>{load();loadMarket();}} disabled={loading}><RefreshCw size={15} className={loading?"spin":""}/>{loading?"UPDATING":"REFRESH"}</button></section>
     <section className="filters"><button className={ticker==="ALL"?"selected":""} onClick={()=>setTicker("ALL")}>ALL COMPANIES</button>{UNIVERSE.slice(0,20).map(([s])=><button key={s} className={ticker===s?"selected":""} onClick={()=>setTicker(s)}>{s}</button>)}<select value={ticker} onChange={e=>setTicker(e.target.value)} aria-label="Select company"><option value="ALL">All tickers…</option>{UNIVERSE.map(([s,n])=><option key={s} value={s}>{s} · {n}</option>)}</select></section>
