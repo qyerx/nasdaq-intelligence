@@ -4,7 +4,8 @@ import { Search, RefreshCw, ExternalLink, Activity, Radio, TrendingUp, Gauge, Ar
 import { UNIVERSE } from "@/lib/universe";
 
 type Article = { uuid:string; title:string; description:string; url:string; source:string; published_at:string; entities:string[]; sentiment:"Bullish"|"Bearish"|"Neutral"; impact:number };
-type Quote = { symbol:string; label:string; value:number; change:number; changePercent:number; sourceUrl:string };\ntype MarketContext = { quotes:Quote[]; relativeStrength:number; relativeNote:string; regime:string; regimeNote:string; updatedAt:string; source:string };
+type Quote = { symbol:string; label:string; value:number; change:number; changePercent:number; sourceUrl:string };
+type MarketContext = { quotes:Quote[]; relativeStrength:number; relativeNote:string; regime:string; regimeNote:string; updatedAt:string; source:string };
 export default function Home() {
   const [articles,setArticles] = useState<Article[]>([]);
   const [ticker,setTicker] = useState("ALL");
