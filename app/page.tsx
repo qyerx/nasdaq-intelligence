@@ -37,7 +37,6 @@ export default function Home() {
   useEffect(()=>{ loadMarket(); const id=setInterval(loadMarket,300000); return ()=>clearInterval(id); },[loadMarket]);
   const filtered = useMemo(()=>articles.filter(a => `${a.title} ${a.description} ${a.entities.join(" ")}`.toLowerCase().includes(query.toLowerCase())),[articles,query]);
   const time = (v:string)=> v ? new Date(v).toLocaleString() : "";
-  const VixIcon = market && market.changePercent > 1 ? ArrowUpRight : market && market.changePercent < -1 ? ArrowDownRight : Minus;
   return <main className="shell">
     <header className="top"><div className="brand"><div className="mark"><TrendingUp size={23} strokeWidth={2.5}/></div><div><div className="brandname">NASDAQ <span>INTELLIGENCE</span></div><div className="sub">MARKET INTELLIGENCE PLATFORM</div></div></div><div className="live"><i/> LIVE MONITOR</div></header>
     <section className="hero"><div><div className="eyebrow"><span className="eyebrow-line"/> NASDAQ-100 <span className="eyebrow-dot">/</span> NEWS FLOW</div><h1>See the signal.<br/><em>Ignore the noise.</em></h1><p>Market-moving company news, directional context and event significance — in one clear view.</p></div><div className="stat"><div className="stat-icon"><Activity size={17}/></div><b>{articles.length.toString().padStart(2,"0")}</b><span>STORIES LOADED</span></div></section>
