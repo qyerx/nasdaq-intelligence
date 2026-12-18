@@ -6,7 +6,7 @@ import { UNIVERSE } from "@/lib/universe";
 type Article = { uuid:string; title:string; description:string; url:string; source:string; published_at:string; entities:string[]; sentiment:"Bullish"|"Bearish"|"Neutral"; impact:number };
 type Quote = { symbol:string; label:string; value:number; change:number; changePercent:number; sourceUrl:string };
 type MarketFactor = { label:string; value:string; signal:"RISK-ON"|"RISK-OFF"|"NEUTRAL"; detail:string };
-type MarketContext = { quotes:Quote[]; relativeStrength:number; relativeNote:string; regime:string; regimeNote:string; confidence:"STRONG"|"MODERATE"|"LOW"; factors:MarketFactor[]; updatedAt:string; source:string };
+type MarketContext = { quotes:Quote[]; relativeStrength:number; relativeNote:string; regime:string; regimeNote:string; confidence:"STRONG"|"MODERATE"|"LOW"; factors:MarketFactor[]; updatedAt:string; source:string };\ntype FredSeries = { id:string; label:string; unit:string; latest:number; previous:number|null; change:number|null; observationDate:string; previousDate:string|null };\ntype FredData = { series:FredSeries[]; updatedAt:string; source:string; note:string };
 export default function Home() {
   const [articles,setArticles] = useState<Article[]>([]);
   const [ticker,setTicker] = useState("ALL");
@@ -15,7 +15,7 @@ export default function Home() {
   const [error,setError] = useState("");
   const [updated,setUpdated] = useState("");
   const [market,setMarket] = useState<MarketContext|null>(null);
-  const [marketError,setMarketError] = useState("");
+  const [marketError,setMarketError] = useState("");\n  const [fred,setFred] = useState<FredData|null>(null);\n  const [fredError,setFredError] = useState("");
   const load = useCallback(async () => {
     setLoading(true); setError("");
     try {
@@ -36,7 +36,7 @@ export default function Home() {
   },[]);
   useEffect(()=>{ load(); const id=setInterval(load,300000); return ()=>clearInterval(id); },[load]);
   useEffect(()=>{ loadMarket(); const id=setInterval(loadMarket,300000); return ()=>clearInterval(id); },[loadMarket]);
-  const filtered = useMemo(()=>articles.filter(a => `${a.title} ${a.description} ${a.entities.join(" ")}`.toLowerCase().includes(query.toLowerCase())),[articles,query]);
+  const loadFred = useCallback(async () => {\n    try {\n      const r = await fetch("/api/fred",{cache:"no-store"});\n      const data = await r.json();\n      if (!r.ok) throw new Error(data.error || "FRED data unavailable");\n      setFred(data); setFredError("");\n    } catch(e:any) { setFredError(e.message || "FRED data unavailable"); }\n  },[]);\n  useEffect(()=>{ loadFred(); const id=setInterval(loadFred,3600000); return ()=>clearInterval(id); },[loadFred]);\n  const filtered = useMemo(()=>articles.filter(a => `${a.title} ${a.description} ${a.entities.join(" ")}`.toLowerCase().includes(query.toLowerCase())),[articles,query]);
   const time = (v:string)=> v ? new Date(v).toLocaleString() : "";
   return <main className="shell">
     <header className="top"><div className="brand"><div className="mark"><TrendingUp size={23} strokeWidth={2.5}/></div><div><div className="brandname">NASDAQ <span>INTELLIGENCE</span></div><div className="sub">MARKET INTELLIGENCE PLATFORM</div></div></div><div className="live"><i/> LIVE MONITOR</div></header>
@@ -51,6 +51,11 @@ export default function Home() {
       </> : <div className="market-error">{marketError || "Loading cross-market data…"}{marketError && <button onClick={loadMarket}>RETRY</button>}</div>}
       <div className="macro-calendar"><div className="calendar-icon"><CalendarDays size={17}/></div><div><strong>MACRO EVENT CHECK</strong><p>Check CPI, PCE, NFP, FOMC and jobless-claims releases before entering. Official calendars:</p><div className="calendar-links"><a href="https://www.bls.gov/schedule/news_release/" target="_blank" rel="noreferrer">BLS · Jobs & CPI <ExternalLink size={11}/></a><a href="https://www.bea.gov/news/schedule" target="_blank" rel="noreferrer">BEA · PCE & GDP <ExternalLink size={11}/></a><a href="https://www.federalreserve.gov/newsevents/calendar.htm" target="_blank" rel="noreferrer">Federal Reserve <ExternalLink size={11}/></a></div></div></div>
       <div className="market-footnote">Yahoo Finance quotes may be delayed. Five-minute refresh does not mean exchange-real-time data. Regime is a heuristic context summary, not a trading signal.</div>
+    </section>
+    <section className="fred-section">
+      <div className="market-heading"><div><span className="eyebrow"><span className="eyebrow-line"/> MACRO DATA · FRED</span><h2>Rates & dollar backdrop</h2></div><span className="market-updated">{fred ? `LATEST DATA ${time(fred.updatedAt)}` : "LOADING FRED DATA"}</span></div>
+      {fred ? <div className="macro-grid">{fred.series.map(item=><div className="macro-card" key={item.id}><div className="macro-label">{item.label}<span>{item.id}</span></div><strong>{item.latest.toFixed(item.unit==="index"?2:3)}{item.unit==="%"?"%":item.unit==="pp"?" pp":""}</strong><div className={item.change===null?"macro-flat":item.change>0?"macro-up":item.change<0?"macro-down":"macro-flat"}>{item.change===null?"NO PRIOR VALUE":`${item.change>0?"+":""}${item.change.toFixed(3)} ${item.unit} vs prior observation`}</div><small className="fred-date">OBSERVATION · {item.observationDate}</small></div>)}</div> : <div className="market-error">{fredError || "Loading official macro observations…"}{fredError && <button onClick={loadFred}>RETRY</button>}</div>}
+      <div className="market-footnote">{fred?.note || "FRED observations are official macro data, not real-time intraday quotes. Values update as each series is published."} · Source: Federal Reserve Bank of St. Louis.</div>
     </section>
     <section className="toolbar"><div className="search"><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search headlines, companies, tickers..."/></div><button className="refresh" onClick={()=>{load();loadMarket();}} disabled={loading}><RefreshCw size={15} className={loading?"spin":""}/>{loading?"UPDATING":"REFRESH"}</button></section>
     <section className="filters"><button className={ticker==="ALL"?"selected":""} onClick={()=>setTicker("ALL")}>ALL COMPANIES</button>{UNIVERSE.slice(0,20).map(([s])=><button key={s} className={ticker===s?"selected":""} onClick={()=>setTicker(s)}>{s}</button>)}<select value={ticker} onChange={e=>setTicker(e.target.value)} aria-label="Select company"><option value="ALL">All tickers…</option>{UNIVERSE.map(([s,n])=><option key={s} value={s}>{s} · {n}</option>)}</select></section>
