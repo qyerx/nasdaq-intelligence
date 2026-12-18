@@ -6,7 +6,9 @@ import { UNIVERSE } from "@/lib/universe";
 type Article = { uuid:string; title:string; description:string; url:string; source:string; published_at:string; entities:string[]; sentiment:"Bullish"|"Bearish"|"Neutral"; impact:number };
 type Quote = { symbol:string; label:string; value:number; change:number; changePercent:number; sourceUrl:string };
 type MarketFactor = { label:string; value:string; signal:"RISK-ON"|"RISK-OFF"|"NEUTRAL"; detail:string };
-type MarketContext = { quotes:Quote[]; relativeStrength:number; relativeNote:string; regime:string; regimeNote:string; confidence:"STRONG"|"MODERATE"|"LOW"; factors:MarketFactor[]; updatedAt:string; source:string };\ntype FredSeries = { id:string; label:string; unit:string; latest:number; previous:number|null; change:number|null; observationDate:string; previousDate:string|null };\ntype FredData = { series:FredSeries[]; updatedAt:string; source:string; note:string };
+type MarketContext = { quotes:Quote[]; relativeStrength:number; relativeNote:string; regime:string; regimeNote:string; confidence:"STRONG"|"MODERATE"|"LOW"; factors:MarketFactor[]; updatedAt:string; source:string };
+type FredSeries = { id:string; label:string; unit:string; latest:number; previous:number|null; change:number|null; observationDate:string; previousDate:string|null };
+type FredData = { series:FredSeries[]; updatedAt:string; source:string; note:string };
 export default function Home() {
   const [articles,setArticles] = useState<Article[]>([]);
   const [ticker,setTicker] = useState("ALL");
@@ -15,7 +17,9 @@ export default function Home() {
   const [error,setError] = useState("");
   const [updated,setUpdated] = useState("");
   const [market,setMarket] = useState<MarketContext|null>(null);
-  const [marketError,setMarketError] = useState("");\n  const [fred,setFred] = useState<FredData|null>(null);\n  const [fredError,setFredError] = useState("");
+  const [marketError,setMarketError] = useState("");
+  const [fred,setFred] = useState<FredData|null>(null);
+  const [fredError,setFredError] = useState("");
   const load = useCallback(async () => {
     setLoading(true); setError("");
     try {
@@ -36,7 +40,16 @@ export default function Home() {
   },[]);
   useEffect(()=>{ load(); const id=setInterval(load,300000); return ()=>clearInterval(id); },[load]);
   useEffect(()=>{ loadMarket(); const id=setInterval(loadMarket,300000); return ()=>clearInterval(id); },[loadMarket]);
-  const loadFred = useCallback(async () => {\n    try {\n      const r = await fetch("/api/fred",{cache:"no-store"});\n      const data = await r.json();\n      if (!r.ok) throw new Error(data.error || "FRED data unavailable");\n      setFred(data); setFredError("");\n    } catch(e:any) { setFredError(e.message || "FRED data unavailable"); }\n  },[]);\n  useEffect(()=>{ loadFred(); const id=setInterval(loadFred,3600000); return ()=>clearInterval(id); },[loadFred]);\n  const filtered = useMemo(()=>articles.filter(a => `${a.title} ${a.description} ${a.entities.join(" ")}`.toLowerCase().includes(query.toLowerCase())),[articles,query]);
+  const loadFred = useCallback(async () => {
+    try {
+      const r = await fetch("/api/fred",{cache:"no-store"});
+      const data = await r.json();
+      if (!r.ok) throw new Error(data.error || "FRED data unavailable");
+      setFred(data); setFredError("");
+    } catch(e:any) { setFredError(e.message || "FRED data unavailable"); }
+  },[]);
+  useEffect(()=>{ loadFred(); const id=setInterval(loadFred,3600000); return ()=>clearInterval(id); },[loadFred]);
+  const filtered = useMemo(()=>articles.filter(a => `${a.title} ${a.description} ${a.entities.join(" ")}`.toLowerCase().includes(query.toLowerCase())),[articles,query]);
   const time = (v:string)=> v ? new Date(v).toLocaleString() : "";
   return <main className="shell">
     <header className="top"><div className="brand"><div className="mark"><TrendingUp size={23} strokeWidth={2.5}/></div><div><div className="brandname">NASDAQ <span>INTELLIGENCE</span></div><div className="sub">MARKET INTELLIGENCE PLATFORM</div></div></div><div className="live"><i/> LIVE MONITOR</div></header>
