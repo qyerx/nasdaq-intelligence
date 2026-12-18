@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 export const revalidate = 300;
-type Quote = { symbol:string; label:string; value:number; change:number; changePercent:number; sourceUrl:string };
+type Quote = { symbol:string; label:string; value:number; change:number; changePercent:number; sourceUrl:string; observedAt:string|null; marketState:string|null };
 async function quote(symbol:string,label:string,sourceUrl:string):Promise<Quote> {
  const url = "https://query1.finance.yahoo.com/v8/finance/chart/"+encodeURIComponent(symbol)+"?range=5d&interval=5m";
  const response=await fetch(url,{next:{revalidate:300},headers:{"User-Agent":"Mozilla/5.0 NasdaqIntelligence/1.0"}});
@@ -9,7 +9,7 @@ async function quote(symbol:string,label:string,sourceUrl:string):Promise<Quote>
  const raw=Number(meta?.regularMarketPrice); const previous=Number(meta?.chartPreviousClose??meta?.previousClose);
  if(!Number.isFinite(raw)||!Number.isFinite(previous)||previous<=0) throw new Error(symbol+" quote unavailable");
  const scale=symbol==="^TNX"?10:1; const value=raw/scale; const prev=previous/scale;
- return {symbol,label,value,change:value-prev,changePercent:((value-prev)/prev)*100,sourceUrl};
+ const observedAt = Number.isFinite(Number(meta?.regularMarketTime)) ? new Date(Number(meta.regularMarketTime) * 1000).toISOString() : null;\n return {symbol,label,value,change:value-prev,changePercent:((value-prev)/prev)*100,sourceUrl,observedAt,marketState:typeof meta?.marketState === "string" ? meta.marketState : null};
 }
 export async function GET(){ try {
  const [vix,dxy,yield10y,nq,es]=await Promise.all([
