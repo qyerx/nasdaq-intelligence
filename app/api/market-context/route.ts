@@ -9,7 +9,8 @@ async function quote(symbol:string,label:string,sourceUrl:string):Promise<Quote>
  const raw=Number(meta?.regularMarketPrice); const previous=Number(meta?.chartPreviousClose??meta?.previousClose);
  if(!Number.isFinite(raw)||!Number.isFinite(previous)||previous<=0) throw new Error(symbol+" quote unavailable");
  const scale=symbol==="^TNX"?10:1; const value=raw/scale; const prev=previous/scale;
- const observedAt = Number.isFinite(Number(meta?.regularMarketTime)) ? new Date(Number(meta.regularMarketTime) * 1000).toISOString() : null;\n return {symbol,label,value,change:value-prev,changePercent:((value-prev)/prev)*100,sourceUrl,observedAt,marketState:typeof meta?.marketState === "string" ? meta.marketState : null};
+ const observedAt = Number.isFinite(Number(meta?.regularMarketTime)) ? new Date(Number(meta.regularMarketTime) * 1000).toISOString() : null;
+ return {symbol,label,value,change:value-prev,changePercent:((value-prev)/prev)*100,sourceUrl,observedAt,marketState:typeof meta?.marketState === "string" ? meta.marketState : null};
 }
 export async function GET(){ try {
  const [vix,dxy,yield10y,nq,es]=await Promise.all([
