@@ -20,10 +20,18 @@ export async function GET(){ try {
  quote("ES=F","S&P 500 Futures","https://www.cmegroup.com/markets/equities/sp/e-mini-sandp500.html")
  ]);
  const relativeStrength=nq.changePercent-es.changePercent;
- const risk=(vix.value>=20?1:0)+(dxy.changePercent>0.25?1:0)+(yield10y.change>0.03?1:0)+(relativeStrength< -0.15?1:0);
- const positive=(vix.changePercent< -1?1:0)+(dxy.changePercent< -0.25?1:0)+(yield10y.change< -0.03?1:0)+(relativeStrength>0.15?1:0);
- const regime=risk>=3?"RISK-OFF BACKDROP":positive>=3?"RISK-ON BACKDROP":"MIXED / NEUTRAL";
- const regimeNote=regime==="RISK-OFF BACKDROP"?"Several cross-market inputs point to a more defensive backdrop. Watch for downside pressure, but wait for NQ price confirmation.":regime==="RISK-ON BACKDROP"?"Several inputs point to a more supportive risk backdrop. This does not guarantee upside; use NQ structure for execution.":"Cross-market signals are mixed or weak. Let price action, levels and scheduled catalysts lead.";
+ const factors=[
+  {label:"VIX",value:vix.value.toFixed(2),signal:vix.value>=20?"RISK-OFF":vix.value<=15?"RISK-ON":"NEUTRAL",detail:vix.value>=20?"Elevated volatility":vix.value<=15?"Low volatility":"Mid-range volatility"},
+  {label:"DXY",value:(dxy.changePercent>0?"+":"")+dxy.changePercent.toFixed(2)+"%",signal:dxy.changePercent>0.15?"RISK-OFF":dxy.changePercent< -0.15?"RISK-ON":"NEUTRAL",detail:"Daily dollar move"},
+  {label:"US 10Y",value:(yield10y.change>0?"+":"")+yield10y.change.toFixed(3)+" pp",signal:yield10y.change>0.02?"RISK-OFF":yield10y.change< -0.02?"RISK-ON":"NEUTRAL",detail:"Change in yield"},
+  {label:"NQ vs ES",value:(relativeStrength>0?"+":"")+relativeStrength.toFixed(2)+" pp",signal:relativeStrength>0.15?"RISK-ON":relativeStrength< -0.15?"RISK-OFF":"NEUTRAL",detail:"Nasdaq relative strength"}
+ ];
+ const risk=factors.filter(f=>f.signal==="RISK-OFF").length;
+ const positive=factors.filter(f=>f.signal==="RISK-ON").length;
+ const score=positive-risk;
+ const regime=score>=2?"RISK-ON BACKDROP":score<=-2?"RISK-OFF BACKDROP":"MIXED / NEUTRAL";
+ const confidence=Math.abs(score)>=3?"STRONG":Math.abs(score)===2?"MODERATE":"LOW";
+ const regimeNote=regime==="RISK-OFF BACKDROP"?"More inputs point to a defensive backdrop. Look for downside confirmation in NQ price action.":regime==="RISK-ON BACKDROP"?"More inputs point to a supportive risk backdrop. Look for upside confirmation in NQ price action.":"Inputs are balanced or neutral. Use price structure and scheduled catalysts as the primary guide.";
  const relativeNote=relativeStrength>0.15?"NQ is outperforming ES":relativeStrength< -0.15?"NQ is underperforming ES":"NQ and ES are moving broadly in line";
- return NextResponse.json({quotes:[vix,dxy,yield10y,nq,es],relativeStrength,relativeNote,regime,regimeNote,updatedAt:new Date().toISOString(),source:"Yahoo Finance; quotes may be delayed"});
+ return NextResponse.json({quotes:[vix,dxy,yield10y,nq,es],relativeStrength,relativeNote,regime,regimeNote,confidence,factors,updatedAt:new Date().toISOString(),source:"Yahoo Finance; quotes may be delayed"});
  } catch(e){return NextResponse.json({error:e instanceof Error?e.message:"Market data unavailable"},{status:502});}}
