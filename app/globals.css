@@ -87,3 +87,64 @@
  .module-heading{align-items:flex-start;flex-direction:column}
  .brief-grid{grid-template-columns:1fr}
 }
+
+
+/* Linen / Clay Dust / Mushroom Taupe / Soft Charcoal palette */
+:root{
+ color-scheme:light;
+ --bg:#F7F5F2;
+ --panel:#F7F5F2;
+ --panel2:#DCD6CC;
+ --line:rgba(111,104,96,.20);
+ --muted:#A99F96;
+ --text:#6F6860;
+ --pink:#6F6860;
+ --pink2:#A99F96;
+ --graphite:#DCD6CC;
+}
+html,body{background:#F7F5F2!important;color:#6F6860}
+body{background:radial-gradient(ellipse at 82% -15%,rgba(220,214,204,.65),transparent 42%),radial-gradient(ellipse at 8% 35%,rgba(169,159,150,.13),transparent 38%),#F7F5F2!important;color:#6F6860}
+.mark{background:linear-gradient(145deg,#A99F96,#6F6860);box-shadow:0 7px 24px rgba(111,104,96,.16),inset 0 1px 0 rgba(255,255,255,.55)}
+.brandname span,.eyebrow,.ticker,.context-title,.event-category,.calendar-links a,.market-footnote a,.event-card a{color:#6F6860}
+.live,.sub,.eyebrow-dot,.stat span,.updated,.date,.source,.impact,footer,.bias-updated,.bias-driver-heading>span:last-child,.bias-disclaimer,.vix-caption,.macro-label span,.fred-date,.quote-time,.indicator-heading>span:last-child{color:#A99F96}
+.live i,.context-dot{background:#A99F96;box-shadow:0 0 10px rgba(169,159,150,.35)}
+.hero h1 em{background:linear-gradient(95deg,#6F6860 5%,#A99F96 100%);background-clip:text;-webkit-background-clip:text;color:transparent}
+.hero p,.story p,.market-footnote,.day-note,.macro-calendar p,.event-card p,.relative-card p,.bias-explanation p{color:#6F6860}
+.stat,.story,.market-section,.daily-bias,.module-panel,.vix-card,.context-card,.macro-card,.event-card,.factor-panel,.factor-row,.relative-card,.macro-calendar,.brief-card,.brief-note{
+ background:#F7F5F2;border-color:rgba(111,104,96,.18);box-shadow:0 8px 26px rgba(111,104,96,.055)
+}
+.stat{background:linear-gradient(145deg,#DCD6CC,#F7F5F2)}
+.stat b,.vix-value-row strong,.macro-card>strong,.bias-verdict h2,.story h3 a,.event-card>strong,.factor-row strong,.bias-driver strong,.relative-card strong,.brief-card strong,.brief-note strong{color:#6F6860}
+.stat-icon,.regime-icon,.calendar-icon{background:#DCD6CC;color:#6F6860}
+.search,.filters button,.filters select,.module-nav,.market-error button,.refresh{
+ background:#DCD6CC;border-color:rgba(111,104,96,.22);color:#6F6860
+}
+.search input{color:#6F6860}.search input::placeholder{color:#A99F96}
+.search:focus-within{border-color:#A99F96;box-shadow:0 0 0 3px rgba(169,159,150,.12)}
+.refresh{background:#6F6860;color:#F7F5F2;border-color:#6F6860}
+.refresh:hover{border-color:#A99F96;background:#A99F96;color:#F7F5F2}
+.filters button.selected,.module-nav button.active{background:#6F6860;border-color:#6F6860;color:#F7F5F2}
+.filters button:hover,.module-nav button:hover{border-color:#A99F96;color:#6F6860;background:#DCD6CC}
+.module-nav{backdrop-filter:blur(16px)}
+.daily-bias{background:linear-gradient(145deg,#DCD6CC,#F7F5F2 75%);border-color:rgba(111,104,96,.24)}
+.bias-topline,.bias-drivers,.bias-source-row,.storyfoot,.feedhead,.market-heading{border-color:rgba(111,104,96,.17)}
+.bias-verdict{border-color:rgba(111,104,96,.2)}
+.bias-label,.conviction,.regime-confidence,.factor-reading,.bias-driver>b{color:#6F6860}
+.conviction,.bias-counts span,.bias-source-row span{background:#DCD6CC;border-color:rgba(111,104,96,.18);color:#6F6860}
+.bias-driver{background:rgba(220,214,204,.45);border-color:rgba(111,104,96,.14)}
+.regime-banner{background:#DCD6CC;border-color:rgba(111,104,96,.18)}
+.regime-banner strong,.macro-calendar strong{color:#6F6860}
+.factor-signal.neutral,.factor-signal.risk-on,.factor-signal.risk-off{color:#6F6860;background:#DCD6CC}
+.regime{color:#6F6860;background:#DCD6CC;border-color:rgba(111,104,96,.22)}
+.vix-label,.macro-label,.factor-row small,.bias-driver small,.relative-card p,.event-date,.macro-flat{color:#A99F96}
+.event-impact.high,.event-impact.medium{color:#6F6860;background:#DCD6CC}
+.event-date{color:#6F6860}
+.story h3 a:hover,.story h3 svg,.updated svg,.market-updated svg,.vix-label svg{color:#A99F96}
+.story:hover{border-color:#A99F96}
+.sentiment.neutral{color:#6F6860;background:#DCD6CC;border-color:rgba(111,104,96,.18)}
+.sentiment.bearish{color:#6F6860;background:#DCD6CC;border-color:rgba(111,104,96,.2)}
+.sentiment.bullish{color:#6F6860;background:rgba(169,159,150,.16);border-color:rgba(169,159,150,.25)}
+.vix-up,.vix-down,.vix-flat,.macro-up,.macro-down{color:#6F6860}
+.error{background:#DCD6CC;border-color:rgba(111,104,96,.2);color:#6F6860}
+.error small,.market-error,.empty,.bias-empty{color:#A99F96}
+@media(max-width:700px){.bias-verdict{border-right:0;border-bottom:1px solid rgba(111,104,96,.2)}}
