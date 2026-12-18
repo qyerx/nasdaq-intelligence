@@ -5,7 +5,8 @@ import { UNIVERSE } from "@/lib/universe";
 
 type Article = { uuid:string; title:string; description:string; url:string; source:string; published_at:string; entities:string[]; sentiment:"Bullish"|"Bearish"|"Neutral"; impact:number };
 type Quote = { symbol:string; label:string; value:number; change:number; changePercent:number; sourceUrl:string };
-type MarketContext = { quotes:Quote[]; relativeStrength:number; relativeNote:string; regime:string; regimeNote:string; updatedAt:string; source:string };
+type MarketFactor = { label:string; value:string; signal:"RISK-ON"|"RISK-OFF"|"NEUTRAL"; detail:string };
+type MarketContext = { quotes:Quote[]; relativeStrength:number; relativeNote:string; regime:string; regimeNote:string; confidence:"STRONG"|"MODERATE"|"LOW"; factors:MarketFactor[]; updatedAt:string; source:string };
 export default function Home() {
   const [articles,setArticles] = useState<Article[]>([]);
   const [ticker,setTicker] = useState("ALL");
@@ -43,7 +44,8 @@ export default function Home() {
     <section className="market-section">
       <div className="market-heading"><div><span className="eyebrow"><span className="eyebrow-line"/> INTRADAY MARKET CONTEXT</span><h2>Cross-market dashboard</h2></div><span className="market-updated"><Radio size={12}/> {market ? `UPDATED ${time(market.updatedAt)}` : "LOADING MARKET DATA"}</span></div>
       {market ? <>
-        <div className="regime-banner"><div className="regime-icon"><Gauge size={17}/></div><div><strong>{market.regime}</strong><p>{market.regimeNote}</p></div></div>
+        <div className="regime-banner"><div className="regime-icon"><Gauge size={17}/></div><div><strong>{market.regime} <span className="regime-confidence">· {market.confidence} CONVICTION</span></strong><p>{market.regimeNote}</p></div></div>
+        <div className="factor-panel"><div className="factor-heading"><span className="context-title">WHAT IS DRIVING THE BACKDROP?</span><span>4 FACTORS</span></div><div className="factor-grid">{market.factors.map(f=><div className="factor-row" key={f.label}><div><strong>{f.label}</strong><small>{f.detail}</small></div><div className="factor-reading">{f.value}</div><span className={`factor-signal ${f.signal.toLowerCase()}`}>{f.signal}</span></div>)}</div></div>
         <div className="macro-grid">{market.quotes.map(q=>{const Icon=q.changePercent>0.01?ArrowUpRight:q.changePercent< -0.01?ArrowDownRight:Minus;const digits=q.symbol==="^TNX"?3:2;return <div className="macro-card" key={q.symbol}><div className="macro-label">{q.label}<span>{q.symbol}</span></div><strong>{q.value.toFixed(digits)}{q.symbol==="^TNX"?"%":""}</strong><div className={q.changePercent>0?"macro-up":q.changePercent<0?"macro-down":"macro-flat"}><Icon size={13}/>{q.change>0?"+":""}{q.change.toFixed(digits)} · {q.changePercent>0?"+":""}{q.changePercent.toFixed(2)}%</div></div>;})}</div>
         <div className="relative-card"><div><span className="context-title">RELATIVE STRENGTH · NQ VS ES</span><strong>{market.relativeNote}</strong><p>Spread: {market.relativeStrength>0?"+":""}{market.relativeStrength.toFixed(2)} percentage points today. Positive means NQ is outperforming ES.</p></div><span className={market.relativeStrength>0.15?"vix-down":market.relativeStrength< -0.15?"vix-up":"vix-flat"}>{market.relativeStrength>0?"+":""}{market.relativeStrength.toFixed(2)} pp</span></div>
       </> : <div className="market-error">{marketError || "Loading cross-market data…"}{marketError && <button onClick={loadMarket}>RETRY</button>}</div>}
