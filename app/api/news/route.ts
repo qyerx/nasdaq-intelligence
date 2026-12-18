@@ -17,7 +17,8 @@ export async function GET(req: Request) {
   url.searchParams.set("limit", "50");
   url.searchParams.set("api_token", token);
   try {
-    const response = await fetch(url, { next: { revalidate: 0 } });
+    // Reuse the provider response for five minutes to avoid spending API quota on repeated visits.
+    const response = await fetch(url, { next: { revalidate: 300 } });
     if (!response.ok) return NextResponse.json({ error: `News provider returned ${response.status}` }, { status: 502 });
     const body = await response.json();
     const articles = (body.data || []).map((a: any) => {
