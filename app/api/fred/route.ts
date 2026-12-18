@@ -33,9 +33,17 @@ async function getSeries(id: string, label: string, unit: string, apiKey: string
     `https://api.stlouisfed.org/fred/series/observations?${params.toString()}`,
     { next: { revalidate: 3600 } }
   );
-  if (!response.ok) throw new Error(`FRED ${id} returned ${response.status}`);
-
-  const json = await response.json();
+  const responseText = await response.text();
+  let json: { observations?: Observation[]; error_message?: string };
+  try {
+    json = JSON.parse(responseText);
+  } catch {
+    json = {};
+  }
+  if (!response.ok) {
+    const detail = json.error_message || response.statusText || "Unknown provider error";
+    throw new Error(`FRED ${id} returned ${response.status}: ${detail}`);
+  }
   const observations: Observation[] = (json.observations || [])
     .filter((item: Observation) => item.value !== "." && Number.isFinite(Number(item.value)))
     .slice(0, 2);
@@ -58,10 +66,17 @@ async function getSeries(id: string, label: string, unit: string, apiKey: string
 }
 
 export async function GET() {
-  const apiKey = process.env.FRED_API_KEY;
+  const apiKey = process.env.FRED_API_KEY?.trim();
   if (!apiKey) {
     return NextResponse.json(
       { error: "FRED_API_KEY is missing. Add it to the Vercel environment variables and redeploy." },
+      { status: 503 }
+    );
+  }
+
+  if (apiKey.length !== 32) {
+    return NextResponse.json(
+      { error: "FRED_API_KEY appears invalid: FRED API keys must contain exactly 32 characters. Check the Vercel environment variable and redeploy." },
       { status: 503 }
     );
   }
