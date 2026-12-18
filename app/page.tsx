@@ -21,7 +21,7 @@ export default function Home() {
     } catch(e:any) { setError(e.message || "Unknown error"); }
     finally { setLoading(false); }
   },[ticker]);
-  useEffect(()=>{ load(); const id=setInterval(load,60000); return ()=>clearInterval(id); },[load]);
+  useEffect(()=>{ load(); const id=setInterval(load,300000); return ()=>clearInterval(id); },[load]);
   const filtered = useMemo(()=>articles.filter(a => `${a.title} ${a.description} ${a.entities.join(" ")}`.toLowerCase().includes(query.toLowerCase())),[articles,query]);
   const time = (v:string)=> v ? new Date(v).toLocaleString() : "";
   return <main className="shell">
